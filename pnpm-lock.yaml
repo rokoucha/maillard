@@ -214,8 +214,8 @@ importers:
         version: 1.5.0(typescript@7.0.2)
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: 5.20261201.1
-        version: 5.20261201.1
+        specifier: 5.20261202.1
+        version: 5.20261202.1
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -243,8 +243,8 @@ importers:
 
 packages:
 
-  '@cloudflare/workers-types@5.20261201.1':
-    resolution: {integrity: sha512-L34Vr3QDacBmZY9nVxyqU/dj6XNgl/c+MduZDcxlwE9f4qH7uifcyIfDHmdekn6XFL0VMzpj6Z7QVnuFZ30pug==}
+  '@cloudflare/workers-types@5.20261202.1':
+    resolution: {integrity: sha512-bFux97sAXO2i2mECH8YoFmL2b4TH3+wDXL/4NWUNzLIKZr7SAVmcGUUHeuzPuZ1h9GiBxpQgguXuvFCJ2HvI6w==}
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
@@ -1476,7 +1476,7 @@ packages:
 
 snapshots:
 
-  '@cloudflare/workers-types@5.20261201.1': {}
+  '@cloudflare/workers-types@5.20261202.1': {}
 
   '@emnapi/runtime@1.11.3':
     dependencies:
