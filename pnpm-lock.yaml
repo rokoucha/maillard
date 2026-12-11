@@ -207,8 +207,8 @@ importers:
         specifier: 3.0.1
         version: 3.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       temml:
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.14.1
+        version: 0.14.1
       valibot:
         specifier: 1.6.0
         version: 1.6.0(typescript@7.0.2)
@@ -1327,8 +1327,8 @@ packages:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
     engines: {node: '>=8'}
 
-  temml@0.14.0:
-    resolution: {integrity: sha512-tz1LW/5IZpThK8c7ZpdTSH/n56eAj+ThirLieErtKxYC3EKCIiB4sKdRUehAgH+fQmvIKqMfP3gqTLBdLpy9zw==}
+  temml@0.14.1:
+    resolution: {integrity: sha512-g4mi74qfAvLPLxI6QRnIIxOVhy3q7cZPMrXFWyh0JOVM47yYWpz5zd7n+Sk+aPDEue/t9rvSnxSW7KKvYPJHRg==}
     engines: {node: '>=18.13.0'}
 
   tinybench@6.2.5:
@@ -2286,7 +2286,7 @@ snapshots:
     dependencies:
       has-flag: 4.0.0
 
-  temml@0.14.0: {}
+  temml@0.14.1: {}
 
   tinybench@6.2.5: {}
 
