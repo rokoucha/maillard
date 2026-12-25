@@ -27,7 +27,27 @@ const headers = {
   'User-Agent': `${pkg.name}/${pkg.version}`,
 } satisfies HeadersInit
 
-const MAX_RETRIES = 5
+const MAX_RETRIES = 8
+const MAX_CONCURRENT_FETCHES = 2
+
+let activeFetches = 0
+const fetchQueue: Array<() => void> = []
+
+async function acquireFetchSlot(): Promise<void> {
+  if (activeFetches < MAX_CONCURRENT_FETCHES) {
+    activeFetches++
+    return
+  }
+  await new Promise<void>((resolve) => {
+    fetchQueue.push(resolve)
+  })
+  activeFetches++
+}
+
+function releaseFetchSlot(): void {
+  activeFetches--
+  fetchQueue.shift()?.()
+}
 
 function isRateLimitResponse(res: Response, json: unknown): boolean {
   if (res.status === 429) {
@@ -45,8 +65,10 @@ function isRateLimitResponse(res: Response, json: unknown): boolean {
 async function fetchJson(url: URL): Promise<{ res: Response; json: unknown }> {
   let delay = 1000
   for (let attempt = 0; ; attempt++) {
+    await acquireFetchSlot()
     const res = await fetch(url, { cache: 'force-cache', headers })
     const json: unknown = await res.json().catch(() => null)
+    releaseFetchSlot()
 
     if (!isRateLimitResponse(res, json) || attempt >= MAX_RETRIES) {
       return { res, json }
@@ -56,7 +78,7 @@ async function fetchJson(url: URL): Promise<{ res: Response; json: unknown }> {
     const wait =
       Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : delay
     await new Promise((resolve) => setTimeout(resolve, wait))
-    delay = Math.min(delay * 2, 30000)
+    delay = Math.min(delay * 2, 60000)
   }
 }
 
@@ -108,6 +130,8 @@ export async function page(title: string): Promise<GetPage | null> {
 async function linksHop(
   title: string,
   hop: 'links1hop' | 'links2hop',
+  perPage: number,
+  paginate: boolean,
 ): Promise<LinksHop[]> {
   const pages: LinksHop[] = []
   let nextId: string | null = null
@@ -117,7 +141,7 @@ async function linksHop(
       BASE_URL,
       `api/pages/v2/${SCRAPBOX_PROJECT}/${cosensePageTitleEscape(title)}/${hop}`,
     )
-    url.searchParams.set('perPage', '1000')
+    url.searchParams.set('perPage', String(perPage))
     if (nextId) {
       url.searchParams.set('nextId', nextId)
     }
@@ -130,14 +154,16 @@ async function linksHop(
         throw new Error(data.message)
       }
       pages.push(...data.links1hop)
-      nextId = data.pagination.hasNext ? data.pagination.nextId : null
+      nextId =
+        paginate && data.pagination.hasNext ? data.pagination.nextId : null
     } else {
       const data = await v.parseAsync(Links2HopResponse, json)
       if ('message' in data) {
         throw new Error(data.message)
       }
       pages.push(...data.links2hop)
-      nextId = data.pagination.hasNext ? data.pagination.nextId : null
+      nextId =
+        paginate && data.pagination.hasNext ? data.pagination.nextId : null
     }
   } while (nextId)
 
@@ -145,11 +171,12 @@ async function linksHop(
 }
 
 export async function links1hop(title: string): Promise<LinksHop[]> {
-  return linksHop(title, 'links1hop')
+  return linksHop(title, 'links1hop', 1000, true)
 }
 
+// links2hop は重いクエリのため先頭100件のみ取得する (表示は絞り込み済みの関連ページのみ)
 export async function links2hop(title: string): Promise<LinksHop[]> {
-  return linksHop(title, 'links2hop')
+  return linksHop(title, 'links2hop', 100, false)
 }
 
 export async function headInternalImage(url: string): Promise<Response> {

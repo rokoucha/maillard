@@ -14,7 +14,18 @@ export async function fetchInternalImageByUrl(
   return await res.arrayBuffer()
 }
 
-export async function resolveInternalImageByUrl(
+const resolvedCache = new Map<string, Promise<string | null>>()
+
+export function resolveInternalImageByUrl(url: string): Promise<string | null> {
+  let cached = resolvedCache.get(url)
+  if (!cached) {
+    cached = resolveInternalImageByUrlUncached(url)
+    resolvedCache.set(url, cached)
+  }
+  return cached
+}
+
+async function resolveInternalImageByUrlUncached(
   url: string,
 ): Promise<string | null> {
   const res = await cosense.headInternalImage(url)
