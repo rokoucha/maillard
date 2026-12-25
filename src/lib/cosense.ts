@@ -27,6 +27,39 @@ const headers = {
   'User-Agent': `${pkg.name}/${pkg.version}`,
 } satisfies HeadersInit
 
+const MAX_RETRIES = 5
+
+function isRateLimitResponse(res: Response, json: unknown): boolean {
+  if (res.status === 429) {
+    return true
+  }
+  return (
+    typeof json === 'object' &&
+    json !== null &&
+    'message' in json &&
+    typeof json.message === 'string' &&
+    /too many requests/i.test(json.message)
+  )
+}
+
+async function fetchJson(url: URL): Promise<{ res: Response; json: unknown }> {
+  let delay = 1000
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, { cache: 'force-cache', headers })
+    const json: unknown = await res.json().catch(() => null)
+
+    if (!isRateLimitResponse(res, json) || attempt >= MAX_RETRIES) {
+      return { res, json }
+    }
+
+    const retryAfter = Number(res.headers.get('Retry-After'))
+    const wait =
+      Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : delay
+    await new Promise((resolve) => setTimeout(resolve, wait))
+    delay = Math.min(delay * 2, 30000)
+  }
+}
+
 export async function searchTitles(): Promise<SearchTitlePage[]> {
   const pages: SearchTitlePage[] = []
   let followingId = ''
@@ -39,9 +72,9 @@ export async function searchTitles(): Promise<SearchTitlePage[]> {
       url.searchParams.append('followingId', followingId)
     }
 
-    const res = await fetch(url, { cache: 'force-cache', headers })
+    const { res, json } = await fetchJson(url)
 
-    const data = await v.parseAsync(SearchTitleResponse, await res.json())
+    const data = await v.parseAsync(SearchTitleResponse, json)
     if ('message' in data) {
       throw new Error(data.message)
     }
@@ -58,13 +91,13 @@ export async function page(title: string): Promise<GetPage | null> {
     BASE_URL,
     `api/pages/v2/${SCRAPBOX_PROJECT}/${cosensePageTitleEscape(title)}`,
   )
-  const res = await fetch(url, { cache: 'force-cache', headers })
+  const { res, json } = await fetchJson(url)
 
   if (res.status === 404) {
     return null
   }
 
-  const data = await v.parseAsync(GetPageResponse, await res.json())
+  const data = await v.parseAsync(GetPageResponse, json)
   if ('message' in data) {
     throw new Error(data.message)
   }
@@ -89,8 +122,7 @@ async function linksHop(
       url.searchParams.set('nextId', nextId)
     }
 
-    const res = await fetch(url, { cache: 'force-cache', headers })
-    const json = await res.json()
+    const { json } = await fetchJson(url)
 
     if (hop === 'links1hop') {
       const data = await v.parseAsync(Links1HopResponse, json)
