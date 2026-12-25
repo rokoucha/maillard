@@ -23,7 +23,7 @@
     "prettier": "3.10.3",
     "serve": "14.2.8",
     "typescript": "7.0.2",
-    "vite": "8.4.4",
+    "vite": "8.4.6",
     "vitest": "^5.0.0"
   },
   "scripts": {
