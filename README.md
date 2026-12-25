@@ -23,7 +23,7 @@ Description: [Maillard: Re Caramelize](https://rokoucha.net/Maillard:%20Re%20Car
 | BASE_URL              | ○         | Base URL of Maillard to deploy |
 | SCRAPBOX_BASE_URL     |           | Scrapbox base URL              |
 | SCRAPBOX_COLLECT_PAGE | ○         | Page title of to collect       |
-| SCRAPBOX_CONNECT_SID  |           | Scrapbox session cookie        |
+| SCRAPBOX_PERSONAL_ACCESS_TOKEN |      | Cosense Personal Access Token (for private projects) |
 | SCRAPBOX_INDEX_PAGE   | ○         | Page title of index page       |
 | SCRAPBOX_PROJECT      | ○         | Project name of Cosense        |
 | SCRAPBOX_PROXY_TTL    |           | TTL of proxying Scrapbox APIs  |

@@ -4,13 +4,14 @@ import {
   GetPage,
   GetPageResponse,
   Links1HopResponse,
+  Links2HopResponse,
   LinksHop,
   SearchTitlePage,
   SearchTitleResponse,
 } from '../schema/cosense'
 import {
   SCRAPBOX_BASE_URL,
-  SCRAPBOX_CONNECT_SID,
+  SCRAPBOX_PERSONAL_ACCESS_TOKEN,
   SCRAPBOX_PROJECT,
   SCRAPBOX_PROXY_URL,
 } from './env'
@@ -20,8 +21,8 @@ import { buildUrl, rebaseUrl } from './url'
 const BASE_URL = SCRAPBOX_PROXY_URL ?? SCRAPBOX_BASE_URL
 
 const headers = {
-  ...(SCRAPBOX_CONNECT_SID && {
-    Cookie: `connect.sid=${SCRAPBOX_CONNECT_SID}`,
+  ...(SCRAPBOX_PERSONAL_ACCESS_TOKEN && {
+    'x-personal-access-token': SCRAPBOX_PERSONAL_ACCESS_TOKEN,
   }),
   'User-Agent': `${pkg.name}/${pkg.version}`,
 } satisfies HeadersInit
@@ -55,7 +56,7 @@ export async function searchTitles(): Promise<SearchTitlePage[]> {
 export async function page(title: string): Promise<GetPage | null> {
   const url = buildUrl(
     BASE_URL,
-    `api/pages/${SCRAPBOX_PROJECT}/${cosensePageTitleEscape(title)}`,
+    `api/pages/v2/${SCRAPBOX_PROJECT}/${cosensePageTitleEscape(title)}`,
   )
   const res = await fetch(url, { cache: 'force-cache', headers })
 
@@ -71,31 +72,52 @@ export async function page(title: string): Promise<GetPage | null> {
   return data
 }
 
-export async function links1hop(title: string): Promise<LinksHop[]> {
+async function linksHop(
+  title: string,
+  hop: 'links1hop' | 'links2hop',
+): Promise<LinksHop[]> {
   const pages: LinksHop[] = []
-  let followingId: string | null = null
+  let nextId: string | null = null
 
   do {
     const url = buildUrl(
       BASE_URL,
-      `api/pages/v2/${SCRAPBOX_PROJECT}/${cosensePageTitleEscape(title)}/links1hop`,
+      `api/pages/v2/${SCRAPBOX_PROJECT}/${cosensePageTitleEscape(title)}/${hop}`,
     )
     url.searchParams.set('perPage', '1000')
-    if (followingId) {
-      url.searchParams.set('followingId', followingId)
+    if (nextId) {
+      url.searchParams.set('nextId', nextId)
     }
 
     const res = await fetch(url, { cache: 'force-cache', headers })
-    const data = await v.parseAsync(Links1HopResponse, await res.json())
-    if ('message' in data) {
-      throw new Error(data.message)
-    }
+    const json = await res.json()
 
-    pages.push(...data.links1hop)
-    followingId = data.pagination.hasNext ? data.pagination.nextId : null
-  } while (followingId)
+    if (hop === 'links1hop') {
+      const data = await v.parseAsync(Links1HopResponse, json)
+      if ('message' in data) {
+        throw new Error(data.message)
+      }
+      pages.push(...data.links1hop)
+      nextId = data.pagination.hasNext ? data.pagination.nextId : null
+    } else {
+      const data = await v.parseAsync(Links2HopResponse, json)
+      if ('message' in data) {
+        throw new Error(data.message)
+      }
+      pages.push(...data.links2hop)
+      nextId = data.pagination.hasNext ? data.pagination.nextId : null
+    }
+  } while (nextId)
 
   return pages
+}
+
+export async function links1hop(title: string): Promise<LinksHop[]> {
+  return linksHop(title, 'links1hop')
+}
+
+export async function links2hop(title: string): Promise<LinksHop[]> {
+  return linksHop(title, 'links2hop')
 }
 
 export async function headInternalImage(url: string): Promise<Response> {

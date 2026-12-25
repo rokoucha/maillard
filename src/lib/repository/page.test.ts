@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { GetPage } from '../../schema/cosense'
+import type { GetPage, LinksHop } from '../../schema/cosense'
 import * as cosense from '../cosense'
 import * as domainPage from '../domain/page'
 import { findByTitle, findSummaryByTitle } from './page'
 
 vi.mock('../cosense', () => ({
+  links1hop: vi.fn(),
+  links2hop: vi.fn(),
   page: vi.fn(),
 }))
 
@@ -13,9 +15,7 @@ vi.mock('../domain/page', () => ({
   parseLines: vi.fn(),
 }))
 
-const mockLinksHop = (
-  overrides: Partial<GetPage['relatedPages']['links1hop'][number]> = {},
-): GetPage['relatedPages']['links1hop'][number] => ({
+const mockLinksHop = (overrides: Partial<LinksHop> = {}): LinksHop => ({
   id: 'hop-1',
   title: 'Related Page',
   titleLc: 'related page',
@@ -70,28 +70,6 @@ const mockGetPage = (overrides: Partial<GetPage> = {}): GetPage => ({
   infoboxDefinition: [],
   infoboxResult: [],
   infoboxDisableLinks: [],
-  relatedPages: {
-    links1hop: [
-      mockLinksHop({
-        id: 'hop-1',
-        title: 'Direct Page',
-        titleLc: 'direct page',
-        linksLc: ['test page'],
-      }),
-    ],
-    links2hop: [
-      mockLinksHop({
-        id: 'hop-2',
-        title: 'Indirect Page',
-        titleLc: 'indirect page',
-        linksLc: ['direct page'],
-      }),
-    ],
-    projectLinks1hop: [],
-    hasBackLinksOrIcons: false,
-    search: '',
-    searchBackend: '',
-  },
   ...overrides,
 })
 
@@ -171,6 +149,10 @@ describe('findSummaryByTitle', () => {
 describe('findByTitle', () => {
   beforeEach(() => {
     vi.mocked(cosense.page).mockReset()
+    vi.mocked(cosense.links1hop).mockReset()
+    vi.mocked(cosense.links2hop).mockReset()
+    vi.mocked(cosense.links1hop).mockResolvedValue([])
+    vi.mocked(cosense.links2hop).mockResolvedValue([])
   })
 
   it('ページが存在しない場合はnullを返す', async () => {
@@ -180,40 +162,34 @@ describe('findByTitle', () => {
 
     expect(result).toBeNull()
     expect(cosense.page).toHaveBeenCalledOnce()
+    expect(cosense.links1hop).not.toHaveBeenCalled()
+    expect(cosense.links2hop).not.toHaveBeenCalled()
   })
 
-  it('cosense.pageを1回だけ呼ぶ(関連ページを個別取得しない)', async () => {
+  it('関連ページをlinks1hop/links2hopから個別取得する', async () => {
     vi.mocked(cosense.page).mockResolvedValue(mockGetPage())
 
     await findByTitle('Test Page')
 
     expect(cosense.page).toHaveBeenCalledOnce()
+    expect(cosense.links1hop).toHaveBeenCalledWith('Test Page')
+    expect(cosense.links2hop).toHaveBeenCalledWith('Test Page')
   })
 
   it('links1hopからdirect related pagesを構築する', async () => {
-    vi.mocked(cosense.page).mockResolvedValue(
-      mockGetPage({
-        relatedPages: {
-          links1hop: [
-            mockLinksHop({
-              id: 'hop-1',
-              title: 'Direct Page',
-              titleLc: 'direct page',
-              image: null,
-              descriptions: ['direct desc'],
-              linksLc: ['test page'],
-              created: 1700000100,
-              updated: 1700000200,
-            }),
-          ],
-          links2hop: [],
-          projectLinks1hop: [],
-          hasBackLinksOrIcons: false,
-          search: '',
-          searchBackend: '',
-        },
+    vi.mocked(cosense.page).mockResolvedValue(mockGetPage())
+    vi.mocked(cosense.links1hop).mockResolvedValue([
+      mockLinksHop({
+        id: 'hop-1',
+        title: 'Direct Page',
+        titleLc: 'direct page',
+        image: null,
+        descriptions: ['direct desc'],
+        linksLc: ['test page'],
+        created: 1700000100,
+        updated: 1700000200,
       }),
-    )
+    ])
 
     const result = await findByTitle('Test Page')
 
@@ -229,25 +205,15 @@ describe('findByTitle', () => {
   })
 
   it('links2hopからindirect related pagesを構築する', async () => {
-    vi.mocked(cosense.page).mockResolvedValue(
-      mockGetPage({
-        relatedPages: {
-          links1hop: [],
-          links2hop: [
-            mockLinksHop({
-              id: 'hop-2',
-              title: 'Indirect Page',
-              titleLc: 'indirect page',
-              linksLc: ['direct page'],
-            }),
-          ],
-          projectLinks1hop: [],
-          hasBackLinksOrIcons: false,
-          search: '',
-          searchBackend: '',
-        },
+    vi.mocked(cosense.page).mockResolvedValue(mockGetPage())
+    vi.mocked(cosense.links2hop).mockResolvedValue([
+      mockLinksHop({
+        id: 'hop-2',
+        title: 'Indirect Page',
+        titleLc: 'indirect page',
+        linksLc: ['direct page'],
       }),
-    )
+    ])
 
     const result = await findByTitle('Test Page')
 
@@ -257,22 +223,12 @@ describe('findByTitle', () => {
   })
 
   it('linksLcをそのまま返す(解決はusecase層で行う)', async () => {
-    vi.mocked(cosense.page).mockResolvedValue(
-      mockGetPage({
-        relatedPages: {
-          links1hop: [
-            mockLinksHop({
-              linksLc: ['direct page', 'test page', 'unknown page'],
-            }),
-          ],
-          links2hop: [],
-          projectLinks1hop: [],
-          hasBackLinksOrIcons: false,
-          search: '',
-          searchBackend: '',
-        },
+    vi.mocked(cosense.page).mockResolvedValue(mockGetPage())
+    vi.mocked(cosense.links1hop).mockResolvedValue([
+      mockLinksHop({
+        linksLc: ['direct page', 'test page', 'unknown page'],
       }),
-    )
+    ])
 
     const result = await findByTitle('Test Page')
 
@@ -284,18 +240,10 @@ describe('findByTitle', () => {
   })
 
   it('Gyazo画像URLの/rawを除去する', async () => {
-    vi.mocked(cosense.page).mockResolvedValue(
-      mockGetPage({
-        relatedPages: {
-          links1hop: [mockLinksHop({ image: 'https://i.gyazo.com/abc/raw' })],
-          links2hop: [],
-          projectLinks1hop: [],
-          hasBackLinksOrIcons: false,
-          search: '',
-          searchBackend: '',
-        },
-      }),
-    )
+    vi.mocked(cosense.page).mockResolvedValue(mockGetPage())
+    vi.mocked(cosense.links1hop).mockResolvedValue([
+      mockLinksHop({ image: 'https://i.gyazo.com/abc/raw' }),
+    ])
 
     const result = await findByTitle('Test Page')
 

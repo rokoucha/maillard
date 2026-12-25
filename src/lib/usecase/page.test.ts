@@ -11,7 +11,7 @@ vi.mock('../env', () => ({
   SCRAPBOX_INDEX_PAGE: 'Index',
   SCRAPBOX_PROJECT: 'project',
   SCRAPBOX_PROXY_URL: undefined,
-  SCRAPBOX_CONNECT_SID: undefined,
+  SCRAPBOX_PERSONAL_ACCESS_TOKEN: undefined,
   BASE_URL: 'https://example.com/',
   SITE_NAME: 'Test',
   SITE_LANG: undefined,

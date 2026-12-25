@@ -75,7 +75,7 @@ jobs:
         env:
           BASE_URL: http://localhost:3000
           SCRAPBOX_COLLECT_PAGE: test
-          SCRAPBOX_CONNECT_SID: ${{ secrets.SCRAPBOX_CONNECT_SID }}
+          SCRAPBOX_PERSONAL_ACCESS_TOKEN: ${{ secrets.SCRAPBOX_PERSONAL_ACCESS_TOKEN }}
           SCRAPBOX_INDEX_PAGE: test
           SCRAPBOX_PROJECT: maillard-test
           SITE_NAME: maillard-test
