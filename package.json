@@ -1,29 +1,29 @@
 {
   "name": "maillard",
   "version": "0.0.0",
-  "packageManager": "pnpm@12.16.1+sha512.091d1dee7927575661b25dab3c2ae31cafc1c54d6b71ed6a6600cf0c1cb10434a447eae14015f1b23e2e6bedeed79df94a932e2164d2832280dce3fb32f656d1",
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
   "private": true,
   "type": "module",
   "dependencies": {
     "@progfay/scrapbox-parser": "10.1.1",
     "clsx": "2.1.1",
-    "highlight.js": "11.12.0",
-    "next": "16.4.3",
+    "highlight.js": "11.13.0",
+    "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-spotify-embed": "3.0.1",
-    "temml": "0.14.0",
-    "valibot": "1.5.0"
+    "temml": "0.14.1",
+    "valibot": "1.6.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261028.1",
-    "@types/node": "26.6.5",
-    "@types/react": "19.3.0",
+    "@cloudflare/workers-types": "5.20261214.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
-    "prettier": "3.9.10",
-    "serve": "14.2.6",
+    "prettier": "3.10.3",
+    "serve": "14.2.8",
     "typescript": "7.0.2",
-    "vite": "8.3.5",
+    "vite": "8.4.4",
     "vitest": "^5.0.0"
   },
   "scripts": {
