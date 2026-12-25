@@ -44,7 +44,7 @@ const LinksHop = v.object({
   linksLc: v.array(v.string()),
   linked: v.number(),
   pageRank: v.number(),
-  infoboxDisableLinks: v.array(v.any()),
+  infoboxDisableLinks: v.optional(v.array(v.any())),
   created: v.number(),
   updated: v.number(),
   accessed: v.number(),
@@ -53,31 +53,28 @@ const LinksHop = v.object({
 })
 export type LinksHop = v.InferOutput<typeof LinksHop>
 
+const Pagination = v.object({
+  perPage: v.number(),
+  total: v.number(),
+  hasNext: v.boolean(),
+  nextId: v.nullable(v.string()),
+})
+
 export const Links1HopResponse = v.union([
   ErrorResponse,
   v.object({
     links1hop: v.array(LinksHop),
-    pagination: v.object({
-      perPage: v.number(),
-      total: v.number(),
-      hasNext: v.boolean(),
-      nextId: v.nullable(v.string()),
-    }),
+    pagination: Pagination,
   }),
 ])
 
-const ProjectLinks1Hop = v.object({
-  id: v.string(),
-  title: v.string(),
-  titleLc: v.string(),
-  image: v.nullable(v.string()),
-  descriptions: v.array(v.string()),
-  linked: v.number(),
-  created: v.nullable(v.number()),
-  updated: v.number(),
-  accessed: v.number(),
-  projectName: v.string(),
-})
+export const Links2HopResponse = v.union([
+  ErrorResponse,
+  v.object({
+    links2hop: v.array(LinksHop),
+    pagination: Pagination,
+  }),
+])
 
 export const GetPage = v.object({
   id: v.string(),
@@ -110,21 +107,15 @@ export const GetPage = v.object({
     }),
   ),
   links: v.array(v.string()),
-  projectlinks: v.optional(v.array(v.string())),
+  linksLc: v.optional(v.array(v.string())),
+  projectLinks: v.optional(v.array(v.string())),
+  projectLinksLc: v.optional(v.array(v.string())),
   icons: v.array(v.string()),
+  iconsLc: v.optional(v.array(v.string())),
   files: v.array(v.string()),
   infoboxDefinition: v.array(v.any()),
   infoboxResult: v.array(v.any()),
   infoboxDisableLinks: v.array(v.any()),
-  relatedPages: v.object({
-    links1hop: v.array(LinksHop),
-    links2hop: v.array(LinksHop),
-    projectLinks1hop: v.array(ProjectLinks1Hop),
-    hasBackLinksOrIcons: v.boolean(),
-    search: v.string(),
-    searchBackend: v.string(),
-  }),
-  collaborators: v.optional(v.array(User)),
 })
 export type GetPage = v.InferOutput<typeof GetPage>
 

@@ -6,7 +6,12 @@ interface Env {
 
 const SCRAPBOX_DEFAULT_BASE_URL = 'https://scrapbox.io/'
 
-const ALLOWED_REQUEST_HEADERS = ['accept', 'cookie', 'referer', 'user-agent']
+const ALLOWED_REQUEST_HEADERS = [
+  'accept',
+  'referer',
+  'user-agent',
+  'x-personal-access-token',
+]
 const ALLOWED_RESPONSE_HEADERS = ['content-type', 'content-length']
 
 function sanitzeRequestHeaders(headers: Headers) {

@@ -39,28 +39,26 @@ export async function findByTitle(title: string): Promise<Page | null> {
     return null
   }
 
-  const direct: RelatedPage[] = await Promise.all(
-    page.relatedPages.links1hop.map(async (link) => ({
-      id: link.id,
-      title: link.title,
-      image: normalizeImage(link.image),
-      description: await parseDescription(link.descriptions),
-      created: new Date(link.created * 1000),
-      updated: new Date(link.updated * 1000),
-      links: link.linksLc,
-    })),
-  )
+  const [links1hop, links2hop] = await Promise.all([
+    cosense.links1hop(title),
+    cosense.links2hop(title),
+  ])
 
+  const toRelatedPage = async (
+    link: (typeof links1hop)[number],
+  ): Promise<RelatedPage> => ({
+    id: link.id,
+    title: link.title,
+    image: normalizeImage(link.image),
+    description: await parseDescription(link.descriptions),
+    created: new Date(link.created * 1000),
+    updated: new Date(link.updated * 1000),
+    links: link.linksLc,
+  })
+
+  const direct: RelatedPage[] = await Promise.all(links1hop.map(toRelatedPage))
   const indirect: RelatedPage[] = await Promise.all(
-    page.relatedPages.links2hop.map(async (link) => ({
-      id: link.id,
-      title: link.title,
-      image: normalizeImage(link.image),
-      description: await parseDescription(link.descriptions),
-      created: new Date(link.created * 1000),
-      updated: new Date(link.updated * 1000),
-      links: link.linksLc,
-    })),
+    links2hop.map(toRelatedPage),
   )
 
   return {

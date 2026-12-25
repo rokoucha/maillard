@@ -66,14 +66,6 @@ const makePage = (
   infoboxDefinition: [],
   infoboxResult: [],
   infoboxDisableLinks: [],
-  relatedPages: {
-    links1hop: [],
-    links2hop: [],
-    projectLinks1hop: [],
-    hasBackLinksOrIcons: false,
-    search: '',
-    searchBackend: '',
-  },
   ...overrides,
 })
 
