@@ -124,38 +124,26 @@ describe('links2hop', () => {
     accessed: 1700000002,
   })
 
-  it('pagination.nextIdがある間links2hopを取得する', async () => {
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(
-        makeResponse({
-          links2hop: [hop('page-1', 'Page One')],
-          pagination: {
-            perPage: 1000,
-            total: 2,
-            hasNext: true,
-            nextId: 'page-2',
-          },
-        }),
-      )
-      .mockResolvedValueOnce(
-        makeResponse({
-          links2hop: [hop('page-2', 'Page Two')],
-          pagination: {
-            perPage: 1000,
-            total: 2,
-            hasNext: false,
-            nextId: null,
-          },
-        }),
-      )
+  it('先頭100件のみを1回で取得する(次ページは取得しない)', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      makeResponse({
+        links2hop: [hop('page-1', 'Page One'), hop('page-2', 'Page Two')],
+        pagination: {
+          perPage: 100,
+          total: 200,
+          hasNext: true,
+          nextId: 'page-3',
+        },
+      }),
+    )
 
     const result = await links2hop('Collect Page')
 
     expect(result.map((p) => p.title)).toEqual(['Page One', 'Page Two'])
-    expect(fetch).toHaveBeenNthCalledWith(
-      2,
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(fetch).toHaveBeenCalledWith(
       new URL(
-        'https://scrapbox.io/api/pages/v2/project/Collect Page/links2hop?perPage=1000&nextId=page-2',
+        'https://scrapbox.io/api/pages/v2/project/Collect Page/links2hop?perPage=100',
       ),
       expect.anything(),
     )
