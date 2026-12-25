@@ -160,6 +160,32 @@ describe('links2hop', () => {
       expect.anything(),
     )
   })
+
+  it('Too many requestsのときバックオフしてリトライする', async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(
+        makeResponse({
+          name: 'TooManyRequestsError',
+          message: 'Too many requests. Please try again later.',
+        }),
+      )
+      .mockResolvedValueOnce(
+        makeResponse({
+          links2hop: [hop('page-1', 'Page One')],
+          pagination: {
+            perPage: 1000,
+            total: 1,
+            hasNext: false,
+            nextId: null,
+          },
+        }),
+      )
+
+    const result = await links2hop('Collect Page')
+
+    expect(result.map((p) => p.title)).toEqual(['Page One'])
+    expect(fetch).toHaveBeenCalledTimes(2)
+  }, 10000)
 })
 
 describe('page', () => {
