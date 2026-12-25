@@ -3,6 +3,11 @@ name: ci
 on:
   push:
 
+# 同一ブランチのrunを直列化し、古いrunを置き換える (mainは実行中runを取り消さない)
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   lint:
     runs-on: ubuntu-latest

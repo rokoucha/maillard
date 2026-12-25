@@ -12,7 +12,11 @@ const ALLOWED_REQUEST_HEADERS = [
   'user-agent',
   'x-personal-access-token',
 ]
-const ALLOWED_RESPONSE_HEADERS = ['content-type', 'content-length']
+const ALLOWED_RESPONSE_HEADERS = [
+  'content-type',
+  'content-length',
+  'retry-after',
+]
 
 function sanitzeRequestHeaders(headers: Headers) {
   return new Headers(

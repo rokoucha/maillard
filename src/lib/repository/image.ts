@@ -21,6 +21,12 @@ export function resolveInternalImageByUrl(url: string): Promise<string | null> {
   if (!cached) {
     cached = resolveInternalImageByUrlUncached(url)
     resolvedCache.set(url, cached)
+    // 失敗した結果は残さず、次回取得できるようにする
+    cached.catch(() => {
+      if (resolvedCache.get(url) === cached) {
+        resolvedCache.delete(url)
+      }
+    })
   }
   return cached
 }
