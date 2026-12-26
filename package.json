@@ -16,7 +16,7 @@
     "valibot": "1.6.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261217.1",
+    "@cloudflare/workers-types": "5.20261223.1",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
